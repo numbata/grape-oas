@@ -9,7 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-* Your contribution here
+### Added
+
+- [#185](https://github.com/numbata/grape-oas/pull/185): Accept a `Grape::Entity` class in exposure `additional_properties`, emitting a `$ref` to it and registering it in `components/schemas` (OAS 3.0/3.1) - [@renatolond](https://github.com/renatolond).
 
 ## [1.6.1] - 2026-11-06
 
