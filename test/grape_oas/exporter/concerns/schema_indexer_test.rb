@@ -94,6 +94,56 @@ module GrapeOAS
           end
         end
 
+        def test_index_schema_follows_additional_properties_schema
+          value = ApiModel::Schema.new(type: "object", canonical_name: "Map::Value")
+          map = ApiModel::Schema.new(type: "object", additional_properties: value)
+          index = {}
+
+          @host.index_schema(map, index)
+
+          assert_same value, index["Map::Value"]
+        end
+
+        def test_collect_refs_registers_additional_properties_schema_and_its_refs
+          nested = ApiModel::Schema.new(type: "object", canonical_name: "Map::Nested")
+          value = ApiModel::Schema.new(type: "object", canonical_name: "Map::Value")
+          value.add_property("nested", nested)
+          root = ApiModel::Schema.new(type: "object", canonical_name: "Map::Root")
+          root.add_property("map", ApiModel::Schema.new(type: "object", additional_properties: value))
+          pending = []
+
+          @host.collect_refs(root, pending)
+
+          assert_equal %w[Map::Nested], pending
+          assert_same value, @host.instance_variable_get(:@ref_schemas)["Map::Value"]
+          assert_same nested, @host.instance_variable_get(:@ref_schemas)["Map::Nested"]
+        end
+
+        def test_collect_refs_ignores_boolean_additional_properties
+          root = ApiModel::Schema.new(type: "object", additional_properties: false)
+          pending = []
+
+          @host.collect_refs(root, pending)
+
+          assert_empty pending
+        end
+
+        def test_collect_refs_skips_additional_properties_when_host_opts_out
+          host = Class.new(Host) do
+            def follow_additional_properties?
+              false
+            end
+          end.new
+          value = ApiModel::Schema.new(type: "object", canonical_name: "Map::Value")
+          value.add_property("nested", ApiModel::Schema.new(type: "object", canonical_name: "Map::Nested"))
+          pending = []
+
+          host.collect_refs(ApiModel::Schema.new(type: "object", additional_properties: value), pending)
+
+          assert_empty pending
+          assert_empty host.instance_variable_get(:@ref_schemas)
+        end
+
         def test_index_schema_noop_on_nil
           index = {}
 

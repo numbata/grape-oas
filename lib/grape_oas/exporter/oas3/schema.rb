@@ -62,7 +62,7 @@ module GrapeOAS
         def apply_extensions_and_extra_properties(schema_hash)
           schema_hash.merge!(@schema.extensions) if @schema.extensions
           schema_hash.delete("properties") if schema_hash["properties"]&.empty? || @schema.type != Constants::SchemaTypes::OBJECT
-          schema_hash["additionalProperties"] = @schema.additional_properties unless @schema.additional_properties.nil?
+          schema_hash["additionalProperties"] = build_additional_properties unless @schema.additional_properties.nil?
           if @nullable_strategy == Constants::NullableStrategy::TYPE_ARRAY
             schema_hash["unevaluatedProperties"] = @schema.unevaluated_properties unless @schema.unevaluated_properties.nil?
             schema_hash["$defs"] = @schema.defs if @schema.defs && !@schema.defs.empty?
@@ -262,6 +262,13 @@ module GrapeOAS
           branch = { key => hash.delete(key) }
           branch["discriminator"] = hash.delete("discriminator") if hash.key?("discriminator")
           hash["anyOf"] = [branch, null_branch]
+        end
+
+        def build_additional_properties
+          value = @schema.additional_properties
+          return value unless value.is_a?(ApiModel::Schema)
+
+          build_schema_or_ref(value, include_metadata: false)
         end
 
         def build_properties(properties)

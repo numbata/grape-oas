@@ -74,6 +74,7 @@ module GrapeOAS
           index[schema.canonical_name] ||= schema if schema.respond_to?(:canonical_name) && schema.canonical_name
           index_schema(schema.items, index, seen) if schema.respond_to?(:items) && schema.items
           schema.properties.each_value { |child| index_schema(child, index, seen) } if schema.respond_to?(:properties) && schema.properties
+          index_schema(additional_properties_schema(schema), index, seen)
           %i[all_of one_of any_of].each do |composition|
             next unless schema.respond_to?(composition)
 
@@ -101,6 +102,7 @@ module GrapeOAS
             end
           end
           collect_refs(schema.items, pending, seen) if schema.respond_to?(:items) && schema.items
+          collect_refs(additional_properties_schema(schema), pending, seen) if follow_additional_properties?
 
           # Handle allOf/oneOf/anyOf composition (for inheritance/polymorphism)
           %i[all_of one_of any_of].each do |composition_type|
@@ -114,6 +116,15 @@ module GrapeOAS
               collect_refs(sub_schema, pending, seen)
             end
           end
+        end
+
+        def follow_additional_properties?
+          true
+        end
+
+        def additional_properties_schema(schema)
+          value = schema.additional_properties if schema.respond_to?(:additional_properties)
+          value if value.is_a?(ApiModel::Schema)
         end
       end
     end
