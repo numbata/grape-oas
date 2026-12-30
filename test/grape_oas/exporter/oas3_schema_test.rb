@@ -1419,6 +1419,46 @@ module GrapeOAS
         assert_equal "string", result["type"]
         assert_equal "binary", result["format"]
       end
+
+      # === additionalProperties ===
+
+      def test_canonical_additional_properties_schema_emits_bare_ref
+        value = ApiModel::Schema.new(type: "object", canonical_name: "Warehouse", description: "A warehouse")
+        schema = ApiModel::Schema.new(type: "object", additional_properties: value)
+        tracker = Set.new
+
+        result = OAS3::Schema.new(schema, tracker).build
+
+        assert_equal({ "$ref" => "#/components/schemas/Warehouse" }, result["additionalProperties"])
+        assert_includes tracker, "Warehouse"
+      end
+
+      def test_nullable_canonical_additional_properties_schema_uses_null_union
+        value = ApiModel::Schema.new(type: "object", canonical_name: "Warehouse", nullable: true)
+        schema = ApiModel::Schema.new(type: "object", additional_properties: value)
+
+        result = OAS3::Schema.new(schema).build["additionalProperties"]
+
+        assert_equal [{ "$ref" => "#/components/schemas/Warehouse" }, { "type" => "object", "nullable" => true, "enum" => [nil] }],
+                     result["anyOf"]
+      end
+
+      def test_inline_additional_properties_schema_is_built_inline
+        value = ApiModel::Schema.new(type: "integer", minimum: 0)
+        schema = ApiModel::Schema.new(type: "object", additional_properties: value)
+
+        result = OAS3::Schema.new(schema).build
+
+        assert_equal({ "type" => "integer", "minimum" => 0 }, result["additionalProperties"])
+      end
+
+      def test_boolean_and_hash_additional_properties_pass_through
+        [false, true, { "type" => "string" }].each do |value|
+          schema = ApiModel::Schema.new(type: "object", additional_properties: value)
+
+          assert_equal value, OAS3::Schema.new(schema).build["additionalProperties"]
+        end
+      end
     end
   end
 end

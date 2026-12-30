@@ -77,6 +77,18 @@ module GrapeOAS
           nil
         end
 
+        # Resolves a documented `additional_properties` value. A Grape::Entity
+        # class becomes its (shared, canonical) schema; anything else is
+        # returned unchanged.
+        #
+        # @param value [Object] the documented additional_properties value
+        # @return [ApiModel::Schema, Object]
+        def resolve_additional_properties(value)
+          return value unless defined?(Grape::Entity) && value.is_a?(Class) && value <= Grape::Entity
+
+          GrapeOAS.introspectors.build_schema(value, stack: @stack, registry: @registry)
+        end
+
         private
 
         def schema_for_type(type)

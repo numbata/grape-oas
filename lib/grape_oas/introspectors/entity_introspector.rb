@@ -109,8 +109,16 @@ module GrapeOAS
         schema.description ||= EntityIntrospectorSupport::PropertyExtractor.extract_description(doc)
         schema.nullable = EntityIntrospectorSupport::PropertyExtractor.extract_nullable(doc) if schema.nullable.nil?
         EntityIntrospectorSupport::PropertyExtractor.apply_entity_level_properties(schema, doc)
+        resolve_additional_properties(schema)
         apply_extensions(schema, doc)
         discriminator_handler.apply(schema)
+      end
+
+      def resolve_additional_properties(schema)
+        return if schema.additional_properties.nil?
+
+        resolver = EntityIntrospectorSupport::TypeSchemaResolver.new(stack: @stack, registry: @registry)
+        schema.additional_properties = resolver.resolve_additional_properties(schema.additional_properties)
       end
 
       def apply_extensions(schema, doc)

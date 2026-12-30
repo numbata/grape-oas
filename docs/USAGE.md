@@ -278,6 +278,32 @@ class ProductEntity < Grape::Entity
 end
 ```
 
+### Maps of Entities
+
+A `Hash` exposure whose keys are dynamic and whose values all share one entity
+can name that entity in `additional_properties`:
+
+```ruby
+class InventoryEntity < Grape::Entity
+  expose :warehouses, documentation: { type: Hash, additional_properties: WarehouseEntity }
+end
+```
+
+Produces (OAS 3.0 / 3.1), with `WarehouseEntity` and the entities it references
+registered in `components/schemas`:
+
+```json
+{
+  "warehouses": {
+    "type": "object",
+    "additionalProperties": { "$ref": "#/components/schemas/WarehouseEntity" }
+  }
+}
+```
+
+`true`, `false`, and Hash values are emitted as given. OAS 2.0 output omits
+`additionalProperties`.
+
 ### Using Entities
 
 ```ruby

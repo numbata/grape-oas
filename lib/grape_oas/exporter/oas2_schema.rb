@@ -121,6 +121,12 @@ module GrapeOAS
         definitions
       end
 
+      # OAS2::Schema never emits additionalProperties, so following it would
+      # add definitions that nothing references.
+      def follow_additional_properties?
+        false
+      end
+
       def build_security_definitions
         return nil if @api.security_definitions.nil? || @api.security_definitions.empty?
 

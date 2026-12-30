@@ -153,6 +153,21 @@ module GrapeOAS
         refute result.key?("format")
       end
 
+      def test_additional_properties_schema_uses_version_correct_builder
+        canonical = ApiModel::Schema.new(type: "object", canonical_name: "Warehouse", nullable: true)
+        inline = ApiModel::Schema.new(type: "integer", nullable: true, examples: 3)
+
+        canonical_result, inline_result = [canonical, inline].map do |value|
+          OAS31::Schema.new(
+            ApiModel::Schema.new(type: "object", additional_properties: value), nil,
+            nullable_strategy: Constants::NullableStrategy::TYPE_ARRAY,
+          ).build["additionalProperties"]
+        end
+
+        assert_equal [{ "$ref" => "#/components/schemas/Warehouse" }, { "type" => "null" }], canonical_result["anyOf"]
+        assert_equal({ "type" => %w[integer null], "examples" => [3] }, inline_result)
+      end
+
       def test_nullable_allof_wraps_as_any_of_with_null_sibling
         ref = ApiModel::Schema.new(canonical_name: "Child")
         schema = ApiModel::Schema.new(nullable: true, all_of: [ref])

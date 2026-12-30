@@ -263,7 +263,9 @@ module GrapeOAS
           schema.description = doc[:desc] if doc[:desc]
           schema.format = doc[:format] if doc[:format]
           schema = apply_example_to_schema(schema, doc[:example]) if doc.key?(:example) && !array_valued_example?(doc)
-          schema.additional_properties = doc[:additional_properties] if doc.key?(:additional_properties)
+          if doc.key?(:additional_properties)
+            schema.additional_properties = type_resolver.resolve_additional_properties(doc[:additional_properties])
+          end
           schema.unevaluated_properties = doc[:unevaluated_properties] if doc.key?(:unevaluated_properties)
           defs = doc[:defs] || doc[:$defs]
           schema.defs = defs if defs.is_a?(Hash)
