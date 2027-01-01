@@ -33,7 +33,7 @@ group :development, :test do
   gem "rubocop-rake", "~> 0.6", require: false
 
   gem "danger", "~> 9", require: false
-  gem "danger-changelog", "~> 0.8", require: false
+  gem "danger-changelog", "~> 1.0", require: false
   gem "danger-pr-comment", require: false
   gem "danger-toc", "~> 0.2", require: false
   # danger 9.6.1 reads Git::Base at load time, which git 6 removed.
